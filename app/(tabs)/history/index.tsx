@@ -7,7 +7,7 @@ import { type GameWithRounds, getAllGames } from '@/db/querys/game';
 import { GameType } from '@/lib/enums';
 import { formatDate } from '@/lib/utils';
 import { useGame } from '@/stores/use-game';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from "expo-router/react-navigation";
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
 import { Link } from 'expo-router';
 import {

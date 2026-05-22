@@ -1,6 +1,6 @@
 import { NAV_THEME, THEME } from '@/lib/theme';
 import FontAwesome from '@expo/vector-icons/FontAwesome5';
-import { ThemeProvider } from '@react-navigation/native';
+import { ThemeProvider } from "expo-router/react-navigation";
 import { NativeTabs } from 'expo-router/unstable-native-tabs';
 import { useColorScheme } from 'nativewind';
 import { useTranslation } from 'react-i18next';

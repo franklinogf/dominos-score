@@ -8,7 +8,7 @@ import { getGameById } from '@/db/querys/game';
 import { useTournamentTitle } from '@/hooks/use-tournament-title';
 import { buildRestoredGameState } from '@/lib/game-restore';
 import { useGame } from '@/stores/use-game';
-import { useFocusEffect } from '@react-navigation/native';
+import { useFocusEffect } from "expo-router/react-navigation";
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
