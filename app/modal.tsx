@@ -1,7 +1,6 @@
 import { InputField } from '@/components/input-field';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { addPlayerToGame, removeGame } from '@/db/actions/game';
 import { getGameById } from '@/db/querys/game';
@@ -10,6 +9,7 @@ import { buildRestoredGameState } from '@/lib/game-restore';
 import { Player } from '@/lib/types';
 import { useAddPlayerDialog } from '@/stores/use-add-player-dialog';
 import { useGame } from '@/stores/use-game';
+import { Host, Switch } from '@expo/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -278,13 +278,15 @@ function PlayersList() {
                       <Trash2Icon size={16} color="red" />
                     </Pressable>
                   )}
-                  <Switch
-                    disabled={isDisabled}
-                    checked={player.isPlaying}
-                    onCheckedChange={(checked) =>
-                      handlePlayerToggle(player, checked)
-                    }
-                  />
+                  <Host matchContents>
+                    <Switch
+                      disabled={isDisabled}
+                      value={player.isPlaying}
+                      onValueChange={(checked) =>
+                        handlePlayerToggle(player, checked)
+                      }
+                    />
+                  </Host>
                 </View>
               </Pressable>
             );

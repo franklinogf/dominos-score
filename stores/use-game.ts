@@ -20,7 +20,7 @@ type GameState = {
   loserPlayerId: string | null;
   currentGameId?: number;
   currentRoundNumber: number;
-  toggleTournamentMode: () => void;
+  toggleTournamentMode: (value?: boolean) => void;
   setTrioMode: (enabled: boolean) => void;
   setMultiLose: (enabled: boolean) => void;
   loadSettings: () => Promise<void>;
@@ -174,9 +174,9 @@ export const useGame = create<GameState>((set) => ({
       loserPlayerId: null,
       players: [],
     })),
-  toggleTournamentMode: () =>
+  toggleTournamentMode: (value) =>
     set((state) => ({
-      tournamentMode: !state.tournamentMode,
+      tournamentMode: value !== undefined ? value : !state.tournamentMode,
       gameSize:
         state.tournamentMode && state.gameSize > 4
           ? 4

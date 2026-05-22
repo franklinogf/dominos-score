@@ -15,9 +15,9 @@ import { Play } from 'lucide-react-native';
 import { useCallback, useMemo, useRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Alert, Platform, ScrollView, TextInput, View } from 'react-native';
+import { Alert, Platform, TextInput, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { z } from 'zod';
-
 // Create dynamic schema based on game size
 
 export function PlayersForm() {
@@ -148,11 +148,14 @@ export function PlayersForm() {
   };
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
       className="w-full"
+      keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
+      enableOnAndroid
+      extraScrollHeight={Platform.OS === 'ios' ? 0 : 20} // tweak if needed
       contentContainerStyle={{
-        paddingBottom: Platform.OS === 'ios' ? 100 : 80,
+        paddingBottom: Platform.OS === 'ios' ? 100 : 150,
       }}
     >
       <View className="mx-4 rounded-lg border border-border bg-card p-4">
@@ -232,6 +235,6 @@ export function PlayersForm() {
           </Text>
         </Button>
       </View>
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 }

@@ -6,13 +6,8 @@ import { TournamentSwitch } from '@/components/tournament-switch';
 import { Text } from '@/components/ui/text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
+import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
+
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 function SetupSection({ children }: { children: ReactNode }) {
@@ -28,37 +23,31 @@ export default function Index() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <KeyboardAvoidingView
+      <TouchableWithoutFeedback
+        accessible={false}
         className="flex-1"
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : undefined}
+        onPress={Keyboard.dismiss}
       >
-        <TouchableWithoutFeedback
-          accessible={false}
-          className="flex-1"
-          onPress={Keyboard.dismiss}
-        >
-          <View className="flex-1">
-            <View className="pt-4 px-4">
-              <Text variant="h1" className="text-center mb-6">
-                {t(($) => $.game.title)}
-              </Text>
-            </View>
-
-            <SetupSection>
-              <TournamentSwitch />
-            </SetupSection>
-            <ResumeGameBanner />
-            <SetupSection>
-              <PartySize />
-            </SetupSection>
-            <SetupSection>
-              <WinningLimit />
-            </SetupSection>
-            <PlayersForm />
+        <View className="flex-1">
+          <View className="pt-4 px-4">
+            <Text variant="h1" className="text-center mb-6">
+              {t(($) => $.game.title)}
+            </Text>
           </View>
-        </TouchableWithoutFeedback>
-      </KeyboardAvoidingView>
+
+          <SetupSection>
+            <TournamentSwitch />
+          </SetupSection>
+          <ResumeGameBanner />
+          <SetupSection>
+            <PartySize />
+          </SetupSection>
+          <SetupSection>
+            <WinningLimit />
+          </SetupSection>
+          <PlayersForm />
+        </View>
+      </TouchableWithoutFeedback>
     </SafeAreaView>
   );
 }

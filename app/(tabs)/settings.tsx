@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { saveSettings } from '@/db/actions/settings';
@@ -23,9 +22,10 @@ import {
   ThemeOption,
 } from '@/lib/constants';
 import { useGame } from '@/stores/use-game';
+import { Host, Switch } from '@expo/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
-import { useFocusEffect } from 'expo-router';
+import type { LucideIcon } from 'lucide-react-native';
 import {
   Download,
   Gamepad2,
@@ -36,10 +36,9 @@ import {
   Sun,
   Zap,
 } from 'lucide-react-native';
-import type { LucideIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import type { ReactNode } from 'react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
@@ -178,8 +177,9 @@ export default function Settings() {
     [setColorScheme, systemColorScheme],
   );
 
-  // Load current settings
-  useFocusEffect(() => {
+  useEffect(() => {
+    console.log('Loading settings...');
+
     const loadSettings = async () => {
       try {
         const longPressScore = await getLongPressScoreSetting();
@@ -187,13 +187,13 @@ export default function Settings() {
         const trioMode = await getTrioModeSetting();
         const multiLose = await getMultiLoseSetting();
         const theme = await getThemeSetting();
+
         setValue('longPressScore', longPressScore.toString());
         setValue('doublePressScore', doublePressScore.toString());
         setValue('trioMode', trioMode);
         setValue('multiLose', multiLose);
         setValue('theme', theme);
-        // Apply saved theme immediately
-        applyTheme(theme);
+
         setIsLoading(false);
       } catch (error) {
         console.error('Failed to load settings:', error);
@@ -204,8 +204,9 @@ export default function Settings() {
         setIsLoading(false);
       }
     };
+
     loadSettings();
-  });
+  }, [setValue, t]);
 
   const onSubmit = async (data: SettingsFormData) => {
     impactAsync(ImpactFeedbackStyle.Light);
@@ -295,7 +296,7 @@ export default function Settings() {
             </Text>
           ) : (
             <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
               className="flex-1"
             >
               <SettingsSection
@@ -379,7 +380,9 @@ export default function Settings() {
                             ? t(($) => $.settings.enabled)
                             : t(($) => $.settings.disabled)}
                         </Text>
-                        <Switch checked={value} onCheckedChange={onChange} />
+                        <Host matchContents>
+                          <Switch value={value} onValueChange={onChange} />
+                        </Host>
                       </View>
                     )}
                   />
@@ -399,7 +402,9 @@ export default function Settings() {
                             ? t(($) => $.settings.enabled)
                             : t(($) => $.settings.disabled)}
                         </Text>
-                        <Switch checked={value} onCheckedChange={onChange} />
+                        <Host matchContents>
+                          <Switch value={value} onValueChange={onChange} />
+                        </Host>
                       </View>
                     )}
                   />
