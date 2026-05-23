@@ -6,7 +6,8 @@ import { TournamentSwitch } from '@/components/tournament-switch';
 import { Text } from '@/components/ui/text';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
+import { Platform, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -23,18 +24,22 @@ export default function Index() {
 
   return (
     <SafeAreaView className="flex-1 bg-background">
-      <TouchableWithoutFeedback
-        accessible={false}
-        className="flex-1"
-        onPress={Keyboard.dismiss}
-      >
-        <View className="flex-1">
-          <View className="pt-4 px-4">
-            <Text variant="h1" className="text-center mb-6">
-              {t(($) => $.game.title)}
-            </Text>
-          </View>
-
+      <View className="flex-1">
+        <View className="pt-4 px-4">
+          <Text variant="h1" className="text-center mb-6">
+            {t(($) => $.game.title)}
+          </Text>
+        </View>
+        <KeyboardAwareScrollView
+          className="w-full"
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          enableOnAndroid
+          extraScrollHeight={Platform.OS === 'ios' ? 0 : 20} // tweak if needed
+          contentContainerStyle={{
+            paddingBottom: Platform.OS === 'ios' ? 100 : 150,
+          }}
+        >
           <SetupSection>
             <TournamentSwitch />
           </SetupSection>
@@ -46,8 +51,8 @@ export default function Index() {
             <WinningLimit />
           </SetupSection>
           <PlayersForm />
-        </View>
-      </TouchableWithoutFeedback>
+        </KeyboardAwareScrollView>
+      </View>
     </SafeAreaView>
   );
 }
