@@ -48,7 +48,6 @@ import {
   Linking,
   Platform,
   ScrollView,
-  TouchableWithoutFeedback,
   useColorScheme as useSystemColorScheme,
   View,
 } from 'react-native';
@@ -279,244 +278,228 @@ export default function Settings() {
       edges={['top', 'left', 'right']}
       className="flex-1 bg-background px-6 py-4"
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView
-          className="flex-1"
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: bottomPadding }}
-        >
-          <Text variant="h1" className="text-center mb-6">
-            {t(($) => $.settings.title)}
+      <ScrollView
+        className="flex-1"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
+      >
+        <Text variant="h1" className="text-center mb-6">
+          {t(($) => $.settings.title)}
+        </Text>
+
+        {isLoading ? (
+          <Text className="text-center text-muted-foreground">
+            {t(($) => $.common.loading)}
           </Text>
-
-          {isLoading ? (
-            <Text className="text-center text-muted-foreground">
-              {t(($) => $.common.loading)}
-            </Text>
-          ) : (
-            <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-              className="flex-1"
+        ) : (
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            className="flex-1"
+          >
+            <SettingsSection
+              title={t(($) => $.settings.scoringShortcuts)}
+              icon={Zap}
             >
-              <SettingsSection
-                title={t(($) => $.settings.scoringShortcuts)}
-                icon={Zap}
+              <FieldGroup
+                id="longPressScore"
+                label={t(($) => $.settings.longPressScore)}
+                description={t(($) => $.settings.longPressScoreDescription)}
               >
-                <FieldGroup
-                  id="longPressScore"
-                  label={t(($) => $.settings.longPressScore)}
-                  description={t(($) => $.settings.longPressScoreDescription)}
-                >
-                  <Controller
-                    control={control}
-                    name="longPressScore"
-                    render={({ field: { onChange, value } }) => (
-                      <Input
-                        id="longPressScore"
-                        value={value}
-                        onChangeText={onChange}
-                        placeholder={t(
-                          ($) => $.settings.longPressScorePlaceholder,
-                        )}
-                        keyboardType="number-pad"
-                        maxLength={3}
-                      />
-                    )}
-                  />
-
-                  {errors.longPressScore && (
-                    <Text className="text-destructive text-sm mt-2">
-                      {errors.longPressScore.message}
-                    </Text>
+                <Controller
+                  control={control}
+                  name="longPressScore"
+                  render={({ field: { onChange, value } }) => (
+                    <Input
+                      id="longPressScore"
+                      value={value}
+                      onChangeText={onChange}
+                      placeholder={t(
+                        ($) => $.settings.longPressScorePlaceholder,
+                      )}
+                      keyboardType="number-pad"
+                      maxLength={3}
+                    />
                   )}
-                </FieldGroup>
+                />
 
-                <FieldGroup
-                  id="doublePressScore"
-                  label={t(($) => $.settings.doublePressScore)}
-                  description={t(($) => $.settings.doublePressScoreDescription)}
-                >
-                  <Controller
-                    control={control}
-                    name="doublePressScore"
-                    render={({ field: { onChange, value } }) => (
-                      <Input
-                        id="doublePressScore"
-                        value={value}
-                        onChangeText={onChange}
-                        placeholder={t(
-                          ($) => $.settings.longPressScorePlaceholder,
-                        )}
-                        keyboardType="number-pad"
-                        maxLength={3}
-                      />
-                    )}
-                  />
-                  {errors.doublePressScore && (
-                    <Text className="text-destructive text-sm mt-2">
-                      {errors.doublePressScore.message}
-                    </Text>
+                {errors.longPressScore && (
+                  <Text className="text-destructive text-sm mt-2">
+                    {errors.longPressScore.message}
+                  </Text>
+                )}
+              </FieldGroup>
+
+              <FieldGroup
+                id="doublePressScore"
+                label={t(($) => $.settings.doublePressScore)}
+                description={t(($) => $.settings.doublePressScoreDescription)}
+              >
+                <Controller
+                  control={control}
+                  name="doublePressScore"
+                  render={({ field: { onChange, value } }) => (
+                    <Input
+                      id="doublePressScore"
+                      value={value}
+                      onChangeText={onChange}
+                      placeholder={t(
+                        ($) => $.settings.longPressScorePlaceholder,
+                      )}
+                      keyboardType="number-pad"
+                      maxLength={3}
+                    />
                   )}
-                </FieldGroup>
-              </SettingsSection>
+                />
+                {errors.doublePressScore && (
+                  <Text className="text-destructive text-sm mt-2">
+                    {errors.doublePressScore.message}
+                  </Text>
+                )}
+              </FieldGroup>
+            </SettingsSection>
 
-              <SettingsSection
-                title={t(($) => $.settings.gameRules)}
-                icon={Gamepad2}
+            <SettingsSection
+              title={t(($) => $.settings.gameRules)}
+              icon={Gamepad2}
+            >
+              <FieldGroup
+                id="trioMode"
+                label={t(($) => $.settings.trioMode)}
+                description={t(($) => $.settings.trioModeDescription)}
               >
-                <FieldGroup
-                  id="trioMode"
-                  label={t(($) => $.settings.trioMode)}
-                  description={t(($) => $.settings.trioModeDescription)}
-                >
-                  <Controller
-                    control={control}
-                    name="trioMode"
-                    render={({ field: { onChange, value } }) => (
-                      <View className="flex-row items-center justify-between gap-4">
-                        <Text variant="default">
-                          {value
-                            ? t(($) => $.settings.enabled)
-                            : t(($) => $.settings.disabled)}
-                        </Text>
-                        <Host matchContents>
-                          <Switch value={value} onValueChange={onChange} />
-                        </Host>
-                      </View>
-                    )}
-                  />
-                </FieldGroup>
-                <FieldGroup
-                  id="multiLose"
-                  label={t(($) => $.settings.multiLose)}
-                  description={t(($) => $.settings.multiLoseDescription)}
-                >
-                  <Controller
-                    control={control}
-                    name="multiLose"
-                    render={({ field: { onChange, value } }) => (
-                      <View className="flex-row items-center justify-between gap-4">
-                        <Text variant="default">
-                          {value
-                            ? t(($) => $.settings.enabled)
-                            : t(($) => $.settings.disabled)}
-                        </Text>
-                        <Host matchContents>
-                          <Switch value={value} onValueChange={onChange} />
-                        </Host>
-                      </View>
-                    )}
-                  />
-                </FieldGroup>
-              </SettingsSection>
+                <Controller
+                  control={control}
+                  name="trioMode"
+                  render={({ field: { onChange, value } }) => (
+                    <View className="flex-row items-center justify-between gap-4">
+                      <Text variant="default">
+                        {value
+                          ? t(($) => $.settings.enabled)
+                          : t(($) => $.settings.disabled)}
+                      </Text>
+                      <Host matchContents>
+                        <Switch value={value} onValueChange={onChange} />
+                      </Host>
+                    </View>
+                  )}
+                />
+              </FieldGroup>
+              <FieldGroup
+                id="multiLose"
+                label={t(($) => $.settings.multiLose)}
+                description={t(($) => $.settings.multiLoseDescription)}
+              >
+                <Controller
+                  control={control}
+                  name="multiLose"
+                  render={({ field: { onChange, value } }) => (
+                    <View className="flex-row items-center justify-between gap-4">
+                      <Text variant="default">
+                        {value
+                          ? t(($) => $.settings.enabled)
+                          : t(($) => $.settings.disabled)}
+                      </Text>
+                      <Host matchContents>
+                        <Switch value={value} onValueChange={onChange} />
+                      </Host>
+                    </View>
+                  )}
+                />
+              </FieldGroup>
+            </SettingsSection>
 
-              <SettingsSection
-                title={t(($) => $.settings.appearance)}
-                icon={Palette}
+            <SettingsSection
+              title={t(($) => $.settings.appearance)}
+              icon={Palette}
+            >
+              <FieldGroup
+                id="theme"
+                label={t(($) => $.settings.theme)}
+                description={t(($) => $.settings.themeDescription)}
               >
-                <FieldGroup
-                  id="theme"
-                  label={t(($) => $.settings.theme)}
-                  description={t(($) => $.settings.themeDescription)}
-                >
-                  <Controller
-                    control={control}
-                    name="theme"
-                    render={({ field: { onChange, value } }) => (
-                      <ToggleGroup
-                        type="single"
-                        value={value}
-                        onValueChange={(val) => {
-                          if (val) {
-                            impactAsync(ImpactFeedbackStyle.Light);
-                            onChange(val as ThemeOption);
-                          }
-                        }}
-                        className="justify-start"
+                <Controller
+                  control={control}
+                  name="theme"
+                  render={({ field: { onChange, value } }) => (
+                    <ToggleGroup
+                      type="single"
+                      value={value}
+                      onValueChange={(val) => {
+                        if (val) {
+                          impactAsync(ImpactFeedbackStyle.Light);
+                          onChange(val as ThemeOption);
+                        }
+                      }}
+                      className="justify-start"
+                    >
+                      <ToggleGroupItem
+                        value="light"
+                        aria-label={t(($) => $.settings.themeLight)}
+                        className="flex-row items-center gap-2 px-4"
                       >
-                        <ToggleGroupItem
-                          value="light"
-                          aria-label={t(($) => $.settings.themeLight)}
-                          className="flex-row items-center gap-2 px-4"
-                        >
-                          <Icon
-                            as={Sun}
-                            className="text-foreground"
-                            size={18}
-                          />
-                          <Text>{t(($) => $.settings.themeLight)}</Text>
-                        </ToggleGroupItem>
-                        <ToggleGroupItem
-                          value="dark"
-                          aria-label={t(($) => $.settings.themeDark)}
-                          className="flex-row items-center gap-2 px-4"
-                        >
-                          <Icon
-                            as={Moon}
-                            className="text-foreground"
-                            size={18}
-                          />
-                          <Text>{t(($) => $.settings.themeDark)}</Text>
-                        </ToggleGroupItem>
-                        <ToggleGroupItem
-                          value="system"
-                          aria-label={t(($) => $.settings.themeSystem)}
-                          className="flex-row items-center gap-2 px-4"
-                        >
-                          <Icon
-                            as={Smartphone}
-                            className="text-foreground"
-                            size={18}
-                          />
-                          <Text>{t(($) => $.settings.themeSystem)}</Text>
-                        </ToggleGroupItem>
-                      </ToggleGroup>
-                    )}
-                  />
+                        <Icon as={Sun} className="text-foreground" size={18} />
+                        <Text>{t(($) => $.settings.themeLight)}</Text>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        value="dark"
+                        aria-label={t(($) => $.settings.themeDark)}
+                        className="flex-row items-center gap-2 px-4"
+                      >
+                        <Icon as={Moon} className="text-foreground" size={18} />
+                        <Text>{t(($) => $.settings.themeDark)}</Text>
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        value="system"
+                        aria-label={t(($) => $.settings.themeSystem)}
+                        className="flex-row items-center gap-2 px-4"
+                      >
+                        <Icon
+                          as={Smartphone}
+                          className="text-foreground"
+                          size={18}
+                        />
+                        <Text>{t(($) => $.settings.themeSystem)}</Text>
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                  )}
+                />
+              </FieldGroup>
+            </SettingsSection>
+
+            {Platform.OS === 'android' && (
+              <SettingsSection
+                title={t(($) => $.settings.appUpdates)}
+                icon={Download}
+              >
+                <FieldGroup
+                  id="updates"
+                  label={t(($) => $.settings.checkForUpdates)}
+                  description={t(($) => $.settings.checkForUpdatesDescription)}
+                >
+                  <Button variant="outline" onPress={handleCheckForUpdates}>
+                    <Icon as={Download} className="text-foreground" size={17} />
+                    <Text>{t(($) => $.settings.checkForUpdates)}</Text>
+                  </Button>
                 </FieldGroup>
               </SettingsSection>
+            )}
 
-              {Platform.OS === 'android' && (
-                <SettingsSection
-                  title={t(($) => $.settings.appUpdates)}
-                  icon={Download}
-                >
-                  <FieldGroup
-                    id="updates"
-                    label={t(($) => $.settings.checkForUpdates)}
-                    description={t(
-                      ($) => $.settings.checkForUpdatesDescription,
-                    )}
-                  >
-                    <Button variant="outline" onPress={handleCheckForUpdates}>
-                      <Icon
-                        as={Download}
-                        className="text-foreground"
-                        size={17}
-                      />
-                      <Text>{t(($) => $.settings.checkForUpdates)}</Text>
-                    </Button>
-                  </FieldGroup>
-                </SettingsSection>
-              )}
-
-              <Button
-                onPress={handleSubmit(onSubmit)}
-                disabled={!isDirty || isSubmitting}
-                className="mt-8"
-              >
-                <Icon as={Save} className="text-primary-foreground" size={17} />
-                <Text>
-                  {isSubmitting
-                    ? t(($) => $.settings.saving)
-                    : t(($) => $.common.save)}
-                </Text>
-              </Button>
-            </KeyboardAvoidingView>
-          )}
-        </ScrollView>
-      </TouchableWithoutFeedback>
+            <Button
+              onPress={handleSubmit(onSubmit)}
+              disabled={!isDirty || isSubmitting}
+              className="mt-8"
+            >
+              <Icon as={Save} className="text-primary-foreground" size={17} />
+              <Text>
+                {isSubmitting
+                  ? t(($) => $.settings.saving)
+                  : t(($) => $.common.save)}
+              </Text>
+            </Button>
+          </KeyboardAvoidingView>
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }
