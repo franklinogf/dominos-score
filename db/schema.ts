@@ -51,11 +51,6 @@ export const playersToRoundsTable = sqliteTable(
   (t) => [primaryKey({ columns: [t.playerId, t.roundId] })],
 );
 
-export const settingsTable = sqliteTable('settings', {
-  key: text().notNull().unique().primaryKey(),
-  value: text().notNull(),
-});
-
 export const gamesRelations = relations(gamesTable, ({ many }) => ({
   players: many(playersTable),
   rounds: many(roundsTable),

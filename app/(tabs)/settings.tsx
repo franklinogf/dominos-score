@@ -4,23 +4,19 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Text } from '@/components/ui/text';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { saveSettings } from '@/db/actions/settings';
 import {
   getDoublePressScoreSetting,
   getLongPressScoreSetting,
   getMultiLoseSetting,
   getThemeSetting,
   getTrioModeSetting,
-} from '@/db/querys/settings';
-import {
-  DEFAULT_DOUBLE_PRESS_SCORE,
-  DEFAULT_LONG_PRESS_SCORE,
-  DEFAULT_MULTI_LOSE,
-  DEFAULT_THEME,
-  DEFAULT_TRIO_MODE,
-  THEME_OPTIONS,
-  ThemeOption,
-} from '@/lib/constants';
+  setDoublePressScoreSetting,
+  setLongPressScoreSetting,
+  setMultiLoseSetting,
+  setThemeSetting,
+  setTrioModeSetting,
+} from '@/db/actions/settings';
+import { THEME_OPTIONS, ThemeOption } from '@/lib/constants';
 import { useGame } from '@/stores/use-game';
 import { Host, Switch } from '@expo/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -106,10 +102,17 @@ const numericScoreField = (
 ) =>
   z
     .string()
-    .min(1, required)
-    .refine((val) => !isNaN(Number(val)), invalid)
-    .refine((val) => Number(val) > 0, positive)
-    .refine((val) => Number(val) <= 999, max);
+    .min(1, required) // handles empty input
+    .refine((val) => !isNaN(Number(val)), {
+      message: invalid,
+    })
+    .transform(Number)
+    .refine((val) => val > 0, {
+      message: positive,
+    })
+    .refine((val) => val <= 999, {
+      message: max,
+    });
 
 const ANDROID_PACKAGE_ID = 'com.franklinogf.dominosscore';
 const ANDROID_MARKET_URL = `market://details?id=${ANDROID_PACKAGE_ID}`;
@@ -144,23 +147,17 @@ export default function Settings() {
     multiLose: z.boolean(),
     theme: z.enum(THEME_OPTIONS),
   });
-  type SettingsFormData = z.infer<typeof settingsSchema>;
+
+  type FormInput = z.input<typeof settingsSchema>; // strings
+  type FormOutput = z.output<typeof settingsSchema>; // numbers
 
   const {
     control,
     handleSubmit,
     setValue,
     formState: { errors, isDirty, isSubmitting },
-    reset,
-  } = useForm<SettingsFormData>({
+  } = useForm<FormInput, any, FormOutput>({
     resolver: zodResolver(settingsSchema),
-    defaultValues: {
-      longPressScore: DEFAULT_LONG_PRESS_SCORE.toString(),
-      doublePressScore: DEFAULT_DOUBLE_PRESS_SCORE.toString(),
-      trioMode: DEFAULT_TRIO_MODE,
-      multiLose: DEFAULT_MULTI_LOSE,
-      theme: DEFAULT_THEME,
-    },
   });
 
   const applyTheme = useCallback(
@@ -207,7 +204,7 @@ export default function Settings() {
     loadSettings();
   }, [setValue, t]);
 
-  const onSubmit = async (data: SettingsFormData) => {
+  const onSubmit = async (data: FormOutput) => {
     impactAsync(ImpactFeedbackStyle.Light);
 
     try {
@@ -215,18 +212,22 @@ export default function Settings() {
       const settingsData = {
         longPressScore: data.longPressScore,
         doublePressScore: data.doublePressScore,
-        trioMode: data.trioMode.toString(),
-        multiLose: data.multiLose.toString(),
+        trioMode: data.trioMode,
+        multiLose: data.multiLose,
         theme: data.theme,
       };
-      await saveSettings(settingsData);
+      await setLongPressScoreSetting(settingsData.longPressScore);
+      await setDoublePressScoreSetting(settingsData.doublePressScore);
+      await setTrioModeSetting(settingsData.trioMode);
+      await setMultiLoseSetting(settingsData.multiLose);
+      await setThemeSetting(settingsData.theme);
 
       // Update game store with new trio mode setting
       setTrioMode(data.trioMode);
       setMultiLose(data.multiLose);
       // Apply theme
       applyTheme(data.theme);
-      reset(data);
+
       impactAsync(ImpactFeedbackStyle.Medium);
       Alert.alert(
         t(($) => $.settings.success),
@@ -312,7 +313,7 @@ export default function Settings() {
                   render={({ field: { onChange, value } }) => (
                     <Input
                       id="longPressScore"
-                      value={value}
+                      value={value.toString()}
                       onChangeText={onChange}
                       placeholder={t(
                         ($) => $.settings.longPressScorePlaceholder,
@@ -341,7 +342,7 @@ export default function Settings() {
                   render={({ field: { onChange, value } }) => (
                     <Input
                       id="doublePressScore"
-                      value={value}
+                      value={value.toString()}
                       onChangeText={onChange}
                       placeholder={t(
                         ($) => $.settings.longPressScorePlaceholder,

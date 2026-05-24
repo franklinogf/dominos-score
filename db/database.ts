@@ -1,11 +1,5 @@
 import migrations from '@/drizzle/migrations';
-import {
-  DEFAULT_DOUBLE_PRESS_SCORE,
-  DEFAULT_LONG_PRESS_SCORE,
-  DEFAULT_MULTI_LOSE,
-  DEFAULT_TRIO_MODE,
-} from '@/lib/constants';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import * as SQLite from 'expo-sqlite';
@@ -27,20 +21,12 @@ export function deleteDatabase() {
   }
 }
 
-const defaultSettings = [
-  { key: 'longPressScore', value: DEFAULT_LONG_PRESS_SCORE.toString() },
-  { key: 'doublePressScore', value: DEFAULT_DOUBLE_PRESS_SCORE.toString() },
-  { key: 'trioMode', value: DEFAULT_TRIO_MODE.toString() },
-  { key: 'multiLose', value: DEFAULT_MULTI_LOSE.toString() },
-];
-
 export async function initializeDatabase() {
   try {
     await migrate(db, migrations);
     console.log('Database migrated successfully');
 
     await assertRequiredTablesExist();
-    await seedDefaultSettings();
   } catch (error) {
     console.error('Database initialization error:', error);
     throw error;
@@ -48,13 +34,7 @@ export async function initializeDatabase() {
 }
 
 async function assertRequiredTablesExist() {
-  const requiredTables = [
-    'games',
-    'players',
-    'players_rounds',
-    'rounds',
-    'settings',
-  ];
+  const requiredTables = ['games', 'players', 'players_rounds', 'rounds'];
   const rows = await db.all<{ name: string }>(
     sql`SELECT name FROM sqlite_master WHERE type = 'table'`,
   );
@@ -67,18 +47,5 @@ async function assertRequiredTablesExist() {
     throw new Error(
       `Database migration missing tables: ${missingTables.join(', ')}`,
     );
-  }
-}
-
-async function seedDefaultSettings() {
-  const { settingsTable } = schema;
-  for (const setting of defaultSettings) {
-    const existingSetting = await db.query.settingsTable.findFirst({
-      where: eq(settingsTable.key, setting.key),
-    });
-    if (!existingSetting) {
-      await db.insert(settingsTable).values(setting);
-      console.log(`Inserted default setting for ${setting.key}`);
-    }
   }
 }

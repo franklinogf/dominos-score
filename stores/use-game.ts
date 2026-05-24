@@ -1,5 +1,5 @@
 import { persistDraftRound } from '@/db/actions/round';
-import { getMultiLoseSetting, getTrioModeSetting } from '@/db/querys/settings';
+import { getMultiLoseSetting, getTrioModeSetting } from '@/db/actions/settings';
 import { GameStatus } from '@/lib/enums';
 import type { Player, Score } from '@/lib/types';
 import { calculateRoundOutcomes } from '@/lib/utils';

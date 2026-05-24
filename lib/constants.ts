@@ -25,3 +25,12 @@ export const DEFAULT_THEME = 'system' as const;
 export const THEME_OPTIONS = ['light', 'dark', 'system'] as const;
 
 export type ThemeOption = (typeof THEME_OPTIONS)[number];
+
+export const defaultSettings = {
+  longPressScore: DEFAULT_LONG_PRESS_SCORE,
+  doublePressScore: DEFAULT_DOUBLE_PRESS_SCORE,
+  trioMode: DEFAULT_TRIO_MODE,
+  multiLose: DEFAULT_MULTI_LOSE,
+  theme: DEFAULT_THEME,
+  hintShown: false,
+} as const;

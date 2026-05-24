@@ -56,3 +56,7 @@ jest.mock('@/db/database', () => ({
 }));
 
 jest.mock('@/drizzle/migrations', () => ({}));
+jest.mock('@react-native-async-storage/async-storage', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);

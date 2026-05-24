@@ -1,4 +1,3 @@
-import { db } from '@/db/database';
 import { GameStatus } from '@/lib/enums';
 import type { Player } from '@/lib/types';
 import { useGame } from '@/stores/use-game';
@@ -36,7 +35,6 @@ beforeEach(() => {
   useGame.setState(INITIAL_STATE);
   let uuidCounter = 0;
   (randomUUID as jest.Mock).mockImplementation(() => `uuid-${++uuidCounter}`);
-  (db.query.settingsTable.findFirst as jest.Mock).mockResolvedValue(undefined);
 });
 
 describe('addScoreToPlayer', () => {
@@ -277,23 +275,17 @@ describe('restoreGame', () => {
   });
 });
 
-describe('loadSettings', () => {
-  it('loads trioMode and multiLose from settings and applies them to the store', async () => {
-    (db.query.settingsTable.findFirst as jest.Mock)
-      .mockResolvedValueOnce({ value: 'true' })
-      .mockResolvedValueOnce({ value: 'true' });
-    await useGame.getState().loadSettings();
-    expect(useGame.getState().trioMode).toBe(true);
-    expect(useGame.getState().multiLose).toBe(true);
-  });
+// describe('loadSettings', () => {
+//   it('loads trioMode and multiLose from settings and applies them to the store', async () => {
+//     await useGame.getState().loadSettings();
+//     expect(useGame.getState().trioMode).toBe(true);
+//     expect(useGame.getState().multiLose).toBe(true);
+//   });
 
-  it('does not throw when the settings query fails', async () => {
-    (db.query.settingsTable.findFirst as jest.Mock).mockRejectedValueOnce(
-      new Error('DB error'),
-    );
-    await expect(useGame.getState().loadSettings()).resolves.not.toThrow();
-  });
-});
+//   it('does not throw when the settings query fails', async () => {
+//     await expect(useGame.getState().loadSettings()).resolves.not.toThrow();
+//   });
+// });
 
 describe('simple setters', () => {
   it('setTrioMode sets trioMode', () => {

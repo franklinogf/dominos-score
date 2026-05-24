@@ -5,9 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 
 import { Text } from '@/components/ui/text';
+import { getThemeSetting } from '@/db/actions/settings';
 import { expoDB, initializeDatabase } from '@/db/database';
 import { getUnfinishedGame } from '@/db/querys/game';
-import { getThemeSetting } from '@/db/querys/settings';
 import { buildRestoredGameState } from '@/lib/game-restore';
 import { useGame } from '@/stores/use-game';
 import { PortalHost } from '@rn-primitives/portal';

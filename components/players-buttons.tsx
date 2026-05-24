@@ -1,10 +1,10 @@
 import { Text } from '@/components/ui/text';
-import { saveSettings } from '@/db/actions/settings';
 import {
   getDoublePressScoreSetting,
+  getHintShownSetting,
   getLongPressScoreSetting,
-  getSetting,
-} from '@/db/querys/settings';
+  setHintShownSetting,
+} from '@/db/actions/settings';
 import {
   DEFAULT_DOUBLE_PRESS_SCORE,
   DEFAULT_LONG_PRESS_SCORE,
@@ -44,10 +44,8 @@ export function PlayersButtons() {
         setDoublePressScore(doubleScore);
 
         // Check if hint has been shown before
-        const hintShown = await getSetting('hintShown');
-        if (!hintShown) {
-          setShowHint(true);
-        }
+        const hintShown = await getHintShownSetting();
+        setShowHint(hintShown === false);
       };
 
       fetchSettings();
@@ -56,7 +54,7 @@ export function PlayersButtons() {
 
   const dismissHint = async () => {
     setShowHint(false);
-    await saveSettings({ hintShown: 'true' });
+    await setHintShownSetting(true);
   };
 
   return (
