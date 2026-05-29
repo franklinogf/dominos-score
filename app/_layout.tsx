@@ -5,7 +5,9 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'nativewind';
 
 import { Text } from '@/components/ui/text';
+import { WalkthroughModal } from '@/components/walkthrough/walkthrough-modal';
 import { getThemeSetting } from '@/db/actions/settings';
+import { useWalkthrough } from '@/hooks/use-walkthrough';
 import { expoDB, initializeDatabase } from '@/db/database';
 import { getUnfinishedGame } from '@/db/querys/game';
 import { buildRestoredGameState } from '@/lib/game-restore';
@@ -27,6 +29,7 @@ export default function RootLayout() {
   const restoreGame = useGame((state) => state.restoreGame);
   const [isDbReady, setIsDbReady] = useState(false);
   const [initError, setInitError] = useState<Error | null>(null);
+  const walkthrough = useWalkthrough();
 
   useEffect(() => {
     let isMounted = true;
@@ -105,6 +108,13 @@ export default function RootLayout() {
         />
       </Stack>
       <PortalHost />
+      <WalkthroughModal
+        isVisible={walkthrough.isVisible}
+        currentStep={walkthrough.currentStep}
+        totalSteps={walkthrough.totalSteps}
+        onNext={walkthrough.next}
+        onSkip={walkthrough.skip}
+      />
     </>
   );
 }

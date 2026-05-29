@@ -204,6 +204,20 @@ export default {
     gameCreationFailed:
       'Error al crear un nuevo juego. Por favor intenta de nuevo.',
   },
+  walkthrough: {
+    skip: 'Omitir',
+    done: 'Listo',
+    step1Title: 'Bienvenido',
+    step1Desc: '¡Bienvenido a Domino Score! Te mostramos cómo funciona.',
+    step2Title: 'Configurar Partida',
+    step2Desc: 'Elige de 2 a 4 jugadores, establece el límite de victoria y selecciona el modo.',
+    step3Title: 'Registrar Puntos',
+    step3Desc: 'Toca para ingresar puntos. Doble toque: +60. Pulsación larga: +30.',
+    step4Title: 'Historial',
+    step4Desc: 'Cada partida se guarda automáticamente. Consúltalas en la pestaña Historial.',
+    step5Title: 'Configuración',
+    step5Desc: 'Personaliza valores de pulsación y reglas del juego en Configuración.',
+  },
   info: {
     title: 'Cómo Jugar',
     controlsTitle: 'Controles',

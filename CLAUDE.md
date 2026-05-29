@@ -81,7 +81,7 @@ UI primitives in `components/ui/` are shadcn-style components built on `@rn-prim
 
 ### Internationalization
 
-i18next with device locale detection. Translations in `locales/en.json` and `locales/es.json`. Always use the `useT()` hook from `hooks/use-translation.ts` (wraps `useTranslation()`), never call `useTranslation()` directly.
+i18next with device locale detection. Translations in `locales/en/translations.ts` and `locales/es/translations.ts`. Use `useTranslation()` from `react-i18next` with the typed selector pattern: `t($ => $.group.key)`.
 
 ### Game Modes
 

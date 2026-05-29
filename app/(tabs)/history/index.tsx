@@ -7,9 +7,9 @@ import { type GameWithRounds, getAllGames } from '@/db/querys/game';
 import { GameType } from '@/lib/enums';
 import { formatDate } from '@/lib/utils';
 import { useGame } from '@/stores/use-game';
-import { useFocusEffect } from "expo-router/react-navigation";
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
 import { Link } from 'expo-router';
+import { useFocusEffect } from 'expo-router/react-navigation';
 import {
   CalendarDays,
   Eye,
@@ -208,19 +208,34 @@ export default function HistoryIndex() {
     try {
       const fetchedGames = await getAllGames();
       setGames(fetchedGames);
+      setIsLoading(false);
     } catch (error) {
       console.error('Failed to load games:', error);
-    } finally {
       setIsLoading(false);
     }
   }, []);
 
   // Reload when a game ends (currentGameId transitions to undefined)
   useEffect(() => {
-    if (currentGameId === undefined) {
-      loadGames();
-    }
-  }, [currentGameId, loadGames]);
+    if (currentGameId !== undefined) return;
+
+    let cancelled = false;
+    getAllGames()
+      .then((fetchedGames) => {
+        if (!cancelled) {
+          setGames(fetchedGames);
+          setIsLoading(false);
+        }
+      })
+      .catch((error) => {
+        console.error('Failed to load games:', error);
+        if (!cancelled) setIsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentGameId]);
 
   const handleDeleteGame = useCallback(
     async (gameId: number) => {

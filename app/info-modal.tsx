@@ -3,11 +3,10 @@ import { XIcon } from 'lucide-react-native';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { getLongPressScoreSetting } from '@/db/querys/settings';
 import {
-  DEFAULT_DOUBLE_PRESS_SCORE,
-  DEFAULT_LONG_PRESS_SCORE,
-} from '@/lib/constants';
+  getDoublePressScoreSetting,
+  getLongPressScoreSetting,
+} from '@/db/actions/settings';
 import { useColorScheme } from 'nativewind';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -15,23 +14,21 @@ import { useTranslation } from 'react-i18next';
 export default function InfoModal() {
   const { t } = useTranslation();
   const router = useRouter();
-  const [longPressScore, setLongPressScore] = useState<number>(
-    DEFAULT_LONG_PRESS_SCORE,
-  );
-  const { colorScheme } = useColorScheme();
-
-  const iconColor = colorScheme === 'dark' ? '#fff' : '#000';
+  const [longPressScore, setLongPressScore] = useState(0);
+  const [doublePressScore, setDoublePressScore] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
-      const fetchSettings = async () => {
-        const score = await getLongPressScoreSetting();
-        setLongPressScore(score);
-      };
-
-      fetchSettings();
+      (async () => {
+        setLongPressScore(await getLongPressScoreSetting());
+        setDoublePressScore(await getDoublePressScoreSetting());
+      })();
     }, []),
   );
+
+  const { colorScheme } = useColorScheme();
+
+  const iconColor = colorScheme === 'dark' ? '#fff' : '#000';
 
   return (
     <View className="flex-1 bg-background">
@@ -81,7 +78,7 @@ export default function InfoModal() {
               </Text>
               <Text className="text-muted-foreground text-sm">
                 {t(($) => $.info.doubleTapDescription, {
-                  amount: DEFAULT_DOUBLE_PRESS_SCORE,
+                  amount: doublePressScore,
                 })}
               </Text>
             </View>
