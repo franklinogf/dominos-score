@@ -164,6 +164,11 @@ export default {
     checkForUpdatesDescription:
       'Open Google Play to check if a newer version is available',
     openStoreError: 'Failed to open the app store. Please try again.',
+    rateApp: 'Rate the App',
+    rateAppDescription:
+      'Enjoying the app? A quick rating helps others find it.',
+    rateAppError: 'Could not open the store. Please try again.',
+    openStoreToRate: 'Rate on Store',
   },
   players: {
     addPlayer: 'Add Player',

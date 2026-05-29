@@ -170,6 +170,11 @@ export default {
       'Abre Google Play para verificar si hay una versión más reciente disponible',
     openStoreError:
       'Error al abrir la tienda de aplicaciones. Por favor intenta de nuevo.',
+    rateApp: 'Calificar la app',
+    rateAppDescription:
+      '¿Disfrutas la app? Una calificación rápida ayuda a otros a encontrarla.',
+    rateAppError: 'No se pudo abrir la tienda. Inténtalo de nuevo.',
+    openStoreToRate: 'Calificar en la tienda',
   },
   players: {
     addPlayer: 'Agregar Jugador',

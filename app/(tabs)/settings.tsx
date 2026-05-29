@@ -21,6 +21,7 @@ import { useGame } from '@/stores/use-game';
 import { Host, Switch } from '@expo/ui';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
+import * as StoreReview from 'expo-store-review';
 import type { LucideIcon } from 'lucide-react-native';
 import {
   Download,
@@ -29,6 +30,7 @@ import {
   Palette,
   Save,
   Smartphone,
+  Star,
   Sun,
   Zap,
 } from 'lucide-react-native';
@@ -242,6 +244,25 @@ export default function Settings() {
         t(($) => $.settings.settingsError),
       );
       Keyboard.dismiss();
+    }
+  };
+
+  const handleRateApp = async () => {
+    impactAsync(ImpactFeedbackStyle.Light);
+
+    try {
+      if (await StoreReview.isAvailableAsync()) {
+        await StoreReview.requestReview();
+        return;
+      }
+      await Linking.openURL(ANDROID_PLAY_STORE_URL);
+    } catch (error) {
+      console.error('Failed to open store for rating:', error);
+      impactAsync(ImpactFeedbackStyle.Heavy);
+      Alert.alert(
+        t(($) => $.common.error),
+        t(($) => $.settings.rateAppError),
+      );
     }
   };
 
@@ -468,6 +489,19 @@ export default function Settings() {
               </FieldGroup>
             </SettingsSection>
 
+            <Button
+              onPress={handleSubmit(onSubmit)}
+              disabled={!isDirty || isSubmitting}
+              className="my-8"
+            >
+              <Icon as={Save} className="text-primary-foreground" size={17} />
+              <Text>
+                {isSubmitting
+                  ? t(($) => $.settings.saving)
+                  : t(($) => $.common.save)}
+              </Text>
+            </Button>
+
             {Platform.OS === 'android' && (
               <SettingsSection
                 title={t(($) => $.settings.appUpdates)}
@@ -486,18 +520,18 @@ export default function Settings() {
               </SettingsSection>
             )}
 
-            <Button
-              onPress={handleSubmit(onSubmit)}
-              disabled={!isDirty || isSubmitting}
-              className="mt-8"
-            >
-              <Icon as={Save} className="text-primary-foreground" size={17} />
-              <Text>
-                {isSubmitting
-                  ? t(($) => $.settings.saving)
-                  : t(($) => $.common.save)}
-              </Text>
-            </Button>
+            <SettingsSection title={t(($) => $.settings.rateApp)} icon={Star}>
+              <FieldGroup
+                id="rateApp"
+                label={t(($) => $.settings.rateApp)}
+                description={t(($) => $.settings.rateAppDescription)}
+              >
+                <Button variant="outline" onPress={handleRateApp}>
+                  <Icon as={Star} className="text-foreground" size={17} />
+                  <Text>{t(($) => $.settings.openStoreToRate)}</Text>
+                </Button>
+              </FieldGroup>
+            </SettingsSection>
           </KeyboardAvoidingView>
         )}
       </ScrollView>
