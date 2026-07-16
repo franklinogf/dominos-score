@@ -33,7 +33,7 @@ export default function InfoModal() {
   return (
     <View className="flex-1 bg-background">
       <View className="flex-row items-center justify-between p-4 border-b border-border">
-        <Text className="text-xl font-bold text-foreground">
+        <Text className="text-xl font-bold text-foreground flex-1 mr-2">
           {t(($) => $.info.title)}
         </Text>
         <Pressable onPress={() => router.back()} className="p-2">

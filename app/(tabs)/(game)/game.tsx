@@ -6,14 +6,20 @@ import { ScoreModal } from '@/components/score-modal';
 import { Text } from '@/components/ui/text';
 import { getGameById } from '@/db/querys/game';
 import { useTournamentTitle } from '@/hooks/use-tournament-title';
+import { adsUnitId } from '@/lib/ads';
 import { buildRestoredGameState } from '@/lib/game-restore';
 import { useGame } from '@/stores/use-game';
-import { useFocusEffect } from 'expo-router/react-navigation';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router/react-navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, View } from 'react-native';
+import {
+  BannerAd,
+  BannerAdSize,
+  useForeground,
+} from 'react-native-google-mobile-ads';
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -47,6 +53,13 @@ export default function Game() {
   });
   const bottomPadding =
     Math.max(insets.bottom, MIN_BOTTOM_PADDING) + tabClearance;
+  const bannerRef = useRef<BannerAd>(null);
+
+  // (iOS) WKWebView can terminate if app is in a "suspended state", resulting in an empty banner when app returns to foreground.
+  // Therefore it's advised to "manually" request a new ad when the app is foregrounded (https://groups.google.com/g/google-admob-ads-sdk/c/rwBpqOUr8m8).
+  useForeground(() => {
+    Platform.OS === 'ios' && bannerRef.current?.load();
+  });
 
   useEffect(() => {
     const hydrateGame = async () => {
@@ -115,7 +128,21 @@ export default function Game() {
           <GameScore />
         </View>
 
-        <View className="mt-2 h-32 rounded-lg border border-border bg-card px-1 py-2">
+        <View className="mt-2">
+          <BannerAd
+            ref={bannerRef}
+            unitId={adsUnitId.gameBanner}
+            size={BannerAdSize.LARGE_ANCHORED_ADAPTIVE_BANNER}
+            requestOptions={{
+              requestNonPersonalizedAdsOnly: true,
+              networkExtras: {
+                collapsible: 'bottom',
+              },
+            }}
+          />
+        </View>
+
+        <View className="mt-2 min-h-32 rounded-lg border border-border bg-card px-1 py-2">
           <GameTotal />
         </View>
 

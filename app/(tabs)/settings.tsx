@@ -444,6 +444,11 @@ export default function Settings() {
                   control={control}
                   name="theme"
                   render={({ field: { onChange, value } }) => (
+                    <ScrollView
+                      horizontal
+                      bounces={false}
+                      showsHorizontalScrollIndicator={false}
+                    >
                     <ToggleGroup
                       type="single"
                       value={value}
@@ -484,6 +489,7 @@ export default function Settings() {
                         <Text>{t(($) => $.settings.themeSystem)}</Text>
                       </ToggleGroupItem>
                     </ToggleGroup>
+                    </ScrollView>
                   )}
                 />
               </FieldGroup>

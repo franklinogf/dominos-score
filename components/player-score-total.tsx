@@ -95,26 +95,16 @@ export function PlayerScoreTotal({ player }: { player: Player }) {
   }));
 
   return (
-    <View className="flex-1 px-1">
+    <View className="px-1">
       <View
         className={cn(
-          'h-full rounded-md border border-border bg-background p-2',
+          'rounded-md border border-border bg-background p-2',
           {
             'border-success bg-success/10': shouldShowWinner,
             'border-destructive bg-destructive/10': shouldShowLoser,
           },
         )}
       >
-        <Text
-          className={cn('mb-1 text-center text-xs font-medium uppercase', {
-            'text-success': shouldShowWinner,
-            'text-destructive': shouldShowLoser,
-            'text-muted-foreground': !shouldShowWinner && !shouldShowLoser,
-          })}
-          numberOfLines={1}
-        >
-          {player.name}
-        </Text>
         <Animated.View style={animatedStyle}>
           <Text
             className={cn('text-center text-3xl font-extrabold tabular-nums', {

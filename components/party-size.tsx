@@ -70,7 +70,7 @@ function PartySizeButton({
 }) {
   return (
     <ToggleGroupItem isFirst={isFirst} isLast={isLast} value={label}>
-      <Text className="text-3xl font-semibold">{label}</Text>
+      <Text className="text-xl font-semibold">{label}</Text>
     </ToggleGroupItem>
   );
 }

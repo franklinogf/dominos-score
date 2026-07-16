@@ -7,7 +7,7 @@ export function GameTotal() {
   const activePlayersIds = players.filter((p) => p.isPlaying);
 
   return (
-    <View className="flex-1 flex-row">
+    <View className="flex-row">
       {activePlayersIds.map((player) => (
         <View key={player.id} className="flex-1">
           <PlayerScoreTotal player={player} />

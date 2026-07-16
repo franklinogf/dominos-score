@@ -12,11 +12,15 @@ import { useFocusEffect } from 'expo-router';
 import { useLocalSearchParams } from 'expo-router/build/hooks';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, ScrollView, View } from 'react-native';
+import { FlatList, Platform, ScrollView, View } from 'react-native';
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from 'react-native-safe-area-context';
+
+const ANDROID_TAB_CLEARANCE = 80;
+const IOS_TAB_CLEARANCE = 25;
+const MIN_BOTTOM_PADDING = 12;
 
 // Component for displaying game summary
 function GameSummary({
@@ -69,11 +73,7 @@ function NoRoundsDisplay({
 }) {
   const { t } = useTranslation();
   return (
-    <ScrollView
-      className="flex-1"
-      showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingBottom: bottomPadding }}
-    >
+    <View className="flex-1" style={{ paddingBottom: bottomPadding }}>
       <GameSummary game={game} />
       <View className="bg-card border border-border rounded-lg p-4 mb-4">
         <Text variant="h3" className="text-center mb-4 text-foreground">
@@ -91,7 +91,7 @@ function NoRoundsDisplay({
               className="flex-row justify-between items-center py-2 border-b border-border last:border-b-0"
             >
               <View className="flex-row items-center">
-                <View className="w-8 h-8 rounded-full mr-3 items-center justify-center bg-muted">
+                <View className="min-w-8 min-h-8 rounded-full mr-3 items-center justify-center bg-muted">
                   <Text className="text-xs font-bold text-muted-foreground">
                     {index + 1}
                   </Text>
@@ -109,7 +109,7 @@ function NoRoundsDisplay({
       </View>
       <View className="bg-warning/10 border border-warning/30 rounded-lg p-4 mb-4">
         <View className="flex-row items-center mb-2">
-          <View className="w-8 h-8 rounded-full bg-warning items-center justify-center mr-3">
+          <View className="min-w-8 min-h-8 rounded-full bg-warning items-center justify-center mr-3">
             <Text className="text-warning-foreground font-bold text-sm">!</Text>
           </View>
           <Text variant="h4" className="text-foreground font-medium">
@@ -125,7 +125,7 @@ function NoRoundsDisplay({
           {t(($) => $.history.whenRoundsPlayed)}
         </Text>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -139,12 +139,7 @@ function SingleRoundDisplay({
 }) {
   const { t } = useTranslation();
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      bounces={false}
-      className="flex-1"
-      contentContainerStyle={{ paddingBottom: bottomPadding }}
-    >
+    <View className="flex-1" style={{ paddingBottom: bottomPadding }}>
       <GameSummary game={game} />
       <View className="bg-card border border-border rounded-lg p-4 mb-4">
         <Text variant="h3" className="text-center mb-4 text-foreground">
@@ -165,7 +160,7 @@ function SingleRoundDisplay({
                 <View className="flex-row justify-between items-start mb-2">
                   <View className="flex-row items-center flex-1">
                     <View
-                      className={`w-8 h-8 rounded-full mr-3 items-center justify-center ${
+                      className={`h-8 w-8 min-w-8 min-h-8 rounded-full mr-3 items-center justify-center ${
                         player.rank === 1
                           ? 'bg-warning'
                           : player.rank === 2
@@ -236,7 +231,7 @@ function SingleRoundDisplay({
           {t(($) => $.history.singleRoundGame)}
         </Text>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -250,12 +245,7 @@ function MultipleRoundsDisplay({
 }) {
   const { t } = useTranslation();
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      bounces={false}
-      className="flex-1"
-      contentContainerStyle={{ paddingBottom: bottomPadding }}
-    >
+    <View className="flex-1" style={{ paddingBottom: bottomPadding }}>
       <GameSummary game={game} />
       {/* Overall Standings */}
       <View className="bg-card border border-border rounded-lg p-4 mb-4">
@@ -313,13 +303,17 @@ function MultipleRoundsDisplay({
           renderItem={({ item: round, index }) => (
             <View className="border-b border-border py-4 last:border-b-0">
               <View className="flex-row justify-between items-center mb-3">
-                <Text variant="h4" className="font-medium">
+                <Text variant="h4" className="font-medium flex-1 mr-2">
                   {t(($) => $.history.roundNumber, {
                     number: index + 1,
                   })}
                 </Text>
                 {round.roundWinnerId && (
-                  <Text variant="small" className="text-primary font-medium">
+                  <Text
+                    variant="small"
+                    className="text-primary font-medium"
+                    numberOfLines={1}
+                  >
                     {t(($) => $.game.winner)}:{' '}
                     {game.players.find((p) => p.id === round.roundWinnerId)
                       ?.name || 'Unknown'}
@@ -338,7 +332,11 @@ function MultipleRoundsDisplay({
                       key={ptr.playerId}
                       className="flex-row justify-between items-center py-1"
                     >
-                      <Text variant="default" className="font-medium">
+                      <Text
+                        variant="default"
+                        className="font-medium flex-1 mr-2"
+                        numberOfLines={1}
+                      >
                         {ptr.player.name}
                       </Text>
                       <View className="flex-row items-center">
@@ -389,7 +387,7 @@ function MultipleRoundsDisplay({
           })}
         </Text>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
@@ -416,32 +414,34 @@ export default function HistoryRounds() {
 
   if (!game) {
     return (
-      <SafeAreaView
-        edges={['top', 'left', 'right']}
-        className="flex-1 items-center justify-center"
-      >
+      <SafeAreaView className="flex-1 items-center justify-center">
         <Text>{t(($) => $.history.loadingGameData)}</Text>
       </SafeAreaView>
     );
   }
 
-  const bottomPadding = Math.max(insets.bottom, 12);
+  const tabClearance = Platform.select({
+    android: ANDROID_TAB_CLEARANCE,
+    ios: IOS_TAB_CLEARANCE,
+    default: 0,
+  });
+  const bottomPadding =
+    Math.max(insets.bottom, MIN_BOTTOM_PADDING) + tabClearance;
 
   return (
-    <SafeAreaView
-      edges={['top', 'left', 'right']}
-      className="flex-1 bg-background px-4 pt-4"
-    >
-      <Text variant="h1" className="text-center mb-6">
-        {t(($) => $.history.gameDetails)}
-      </Text>
-      {game.rounds.length === 0 ? (
-        <NoRoundsDisplay game={game} bottomPadding={bottomPadding} />
-      ) : game.rounds.length === 1 ? (
-        <SingleRoundDisplay game={game} bottomPadding={bottomPadding} />
-      ) : (
-        <MultipleRoundsDisplay game={game} bottomPadding={bottomPadding} />
-      )}
+    <SafeAreaView className="flex-1 bg-background px-4">
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <Text variant="h1" className="text-center mb-6">
+          {t(($) => $.history.gameDetails)}
+        </Text>
+        {game.rounds.length === 0 ? (
+          <NoRoundsDisplay game={game} bottomPadding={bottomPadding} />
+        ) : game.rounds.length === 1 ? (
+          <SingleRoundDisplay game={game} bottomPadding={bottomPadding} />
+        ) : (
+          <MultipleRoundsDisplay game={game} bottomPadding={bottomPadding} />
+        )}
+      </ScrollView>
     </SafeAreaView>
   );
 }

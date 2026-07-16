@@ -6,19 +6,12 @@ import { Point } from '@/lib/types';
 import { useGame } from '@/stores/use-game';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 export function WinningLimit() {
   const { t } = useTranslation();
   const winningLimit = useGame((state) => state.winningLimit);
   const updateWinningLimit = useGame((state) => state.updateWinningLimit);
-
-  function onLabelPress(label: Point) {
-    return () => {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      updateWinningLimit(Number(label));
-    };
-  }
 
   function onValueChange(value: Point) {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -30,24 +23,35 @@ export function WinningLimit() {
       <Text className="mb-3" variant="large">
         {t(($) => $.game.pointsToWin)}
       </Text>
-      <RadioGroup
-        className="text-xl flex-row gap-5"
-        value={winningLimit.toString()}
-        onValueChange={(value) => onValueChange(value as Point)}
+      <ScrollView
+        horizontal
+        bounces={false}
+        showsHorizontalScrollIndicator={false}
+        className="w-full"
       >
-        {POINTS.map((point) => (
-          <View key={point} className="flex-row items-center gap-2">
-            <RadioGroupItem className="size-8" value={point} id={`r${point}`} />
-            <Label
-              className="text-2xl font-semibold"
-              onPress={onLabelPress(point)}
-              htmlFor={`r${point}`}
-            >
-              {point}
-            </Label>
-          </View>
-        ))}
-      </RadioGroup>
+        <RadioGroup
+          className="text-xl flex-row gap-5"
+          value={winningLimit.toString()}
+          onValueChange={(value) => onValueChange(value as Point)}
+        >
+          {POINTS.map((point) => (
+            <View key={point} className="flex-row items-center gap-2">
+              <RadioGroupItem
+                className="size-8"
+                value={point}
+                id={`r${point}`}
+              />
+              <Label
+                className="text-lg font-semibold"
+                onPress={() => onValueChange(point)}
+                htmlFor={`r${point}`}
+              >
+                {point}
+              </Label>
+            </View>
+          ))}
+        </RadioGroup>
+      </ScrollView>
     </View>
   );
 }

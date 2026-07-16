@@ -94,30 +94,32 @@ export default function TournamentModal() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <View className="flex-1 px-6 py-4">
-        <View className="mb-6 pt-2">
-          <Text variant="h1" className="text-center">
-            {t(($) => $.game.tournament)}
-          </Text>
-          <Text className="text-center text-muted-foreground mt-2">
-            {t(($) => $.game.selectPlayersForRound)}
-          </Text>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <View className="mb-6 pt-2">
+            <Text variant="h1" className="text-center">
+              {t(($) => $.game.tournament)}
+            </Text>
+            <Text className="text-center text-muted-foreground mt-2">
+              {t(($) => $.game.selectPlayersForRound)}
+            </Text>
 
-          {trioMode && (
-            <View className="mt-4 mx-4 p-3 bg-warning/10 border border-warning/30 rounded-lg">
-              <Text className="text-center text-foreground font-medium text-sm">
-                {t(($) => $.game.trioModeEnabled)}
-              </Text>
-              <Text className="text-center text-muted-foreground text-xs mt-1">
-                {t(($) => $.game.trioModeExactly3)}
-              </Text>
-              <Text className="text-center text-muted-foreground text-xs mt-1">
-                {t(($) => $.game.disableInSettings)}
-              </Text>
-            </View>
-          )}
-        </View>
+            {trioMode && (
+              <View className="mt-4 mx-4 p-3 bg-warning/10 border border-warning/30 rounded-lg">
+                <Text className="text-center text-foreground font-medium text-sm">
+                  {t(($) => $.game.trioModeEnabled)}
+                </Text>
+                <Text className="text-center text-muted-foreground text-xs mt-1">
+                  {t(($) => $.game.trioModeExactly3)}
+                </Text>
+                <Text className="text-center text-muted-foreground text-xs mt-1">
+                  {t(($) => $.game.disableInSettings)}
+                </Text>
+              </View>
+            )}
+          </View>
 
-        <PlayersList />
+          <PlayersList />
+        </ScrollView>
 
         <AddPlayerDialog />
 
@@ -220,7 +222,7 @@ function PlayersList() {
             : t(($) => $.game.select2to4Players)}
         </Text>
       </View>
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
+      <View className="flex-1">
         <View className="bg-card rounded-xl border border-border/50 overflow-hidden shadow-sm">
           {players.map((player, index) => {
             const isDisabled =
@@ -309,7 +311,7 @@ function PlayersList() {
             </Text>
           </Button>
         </View>
-      </ScrollView>
+      </View>
     </View>
   );
 }
