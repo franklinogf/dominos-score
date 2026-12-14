@@ -78,7 +78,8 @@ export default {
     title: 'Count with camera',
     titleFor: 'Count points for {{name}}',
     openCamera: 'Use camera',
-    captureHint: 'Lay the remaining tiles face up and take a photo from above.',
+    captureHint:
+      'Lay the tiles face up inside the square and take the photo from above.',
     takePhoto: 'Take photo',
     tryAgain: 'Try again',
     analyzing: 'Counting tiles...',
@@ -91,9 +92,10 @@ export default {
     permissionMessage: 'Camera access is needed to photograph the tiles.',
     grantPermission: 'Allow camera',
     playerNotFound: 'Player not found.',
-    errorConfig: 'Camera scoring is not set up in this build.',
-    errorNetwork: 'No connection. Check your internet and try again.',
-    errorServer: 'Could not read the tiles. Try again with better light.',
+    modelMissing:
+      'The tile model is not installed in this build yet. See training/README.md.',
+    modelError: 'Could not load the tile model.',
+    errorDetect: 'Could not read the tiles. Try again with better light.',
   },
   history: {
     title: 'Game History',
@@ -229,13 +231,17 @@ export default {
     step1Title: 'Welcome',
     step1Desc: "Welcome to Domino Score! Let's show you around.",
     step2Title: 'Game Setup',
-    step2Desc: 'Choose 2–4 players, set a winning limit, and pick normal or tournament mode.',
+    step2Desc:
+      'Choose 2–4 players, set a winning limit, and pick normal or tournament mode.',
     step3Title: 'Score Entry',
-    step3Desc: 'Tap to enter a score. Double-tap for +60 pts. Long-press for +30 pts.',
+    step3Desc:
+      'Tap to enter a score. Double-tap for +60 pts. Long-press for +30 pts.',
     step4Title: 'History',
-    step4Desc: 'Every game is saved automatically. Browse past games in the History tab.',
+    step4Desc:
+      'Every game is saved automatically. Browse past games in the History tab.',
     step5Title: 'Settings',
-    step5Desc: 'Customize long-press / double-tap scores and game rules in Settings.',
+    step5Desc:
+      'Customize long-press / double-tap scores and game rules in Settings.',
   },
   info: {
     title: 'How to Play',

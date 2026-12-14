@@ -14,7 +14,10 @@
         "light": "./assets/icons/ios-light.png",
         "tinted": "./assets/icons/ios-tinted.png"
       },
-      "bundleIdentifier": "com.franklinogf.dominosscore"
+      "bundleIdentifier": "com.franklinogf.dominosscore",
+      "infoPlist": {
+        "NSCameraUsageDescription": "$(PRODUCT_NAME) uses the camera to count the points on domino tiles. Photos stay on your device."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -23,10 +26,13 @@
         "monochromeImage": "./assets/icons/adaptive-icon.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.franklinogf.dominosscore"
+      "package": "com.franklinogf.dominosscore",
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
-      "output": "server",
+      "output": "static",
       "favicon": "./assets/icons/ios-light.png",
       "bundler": "metro"
     },
@@ -49,14 +55,6 @@
       "expo-web-browser",
       "expo-font",
       "expo-image",
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to count the points on domino tiles.",
-          "microphonePermission": false,
-          "recordAudioAndroid": false
-        }
-      ],
       "expo-localization",
       "expo-status-bar",
       [
@@ -72,6 +70,12 @@
         {
           "androidAppId": "ca-app-pub-7522835953441908~7289307704",
           "iosAppId": "ca-app-pub-7522835953441908~7289307704"
+        }
+      ],
+      [
+        "react-native-fast-tflite",
+        {
+          "enableAndroidGpuLibraries": true
         }
       ]
     ],

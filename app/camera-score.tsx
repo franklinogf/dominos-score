@@ -1,13 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { scanTiles, sumTiles, TileScanError, type Tile } from '@/lib/tile-scan';
+import { useDominoDetector } from '@/hooks/use-domino-detector';
+import { sumTiles, type Tile } from '@/lib/domino-detector';
 import { useGame } from '@/stores/use-game';
-import { CameraView, useCameraPermissions } from 'expo-camera';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
-  Camera,
+  Camera as CameraIcon,
   Minus,
   Plus,
   RotateCcw,
@@ -15,12 +14,15 @@ import {
   XIcon,
 } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-
-const MAX_IMAGE_WIDTH = 1280;
+import {
+  Camera,
+  useCameraPermission,
+  usePhotoOutput,
+} from 'react-native-vision-camera';
 
 type Step =
   | { kind: 'capture' }
@@ -36,64 +38,32 @@ export default function CameraScoreScreen() {
     state.players.find((p) => p.id === playerId),
   );
   const addScoreToPlayer = useGame((state) => state.addScoreToPlayer);
-  const [permission, requestPermission] = useCameraPermissions();
-  const cameraRef = useRef<CameraView>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const photoOutput = usePhotoOutput({ qualityPrioritization: 'speed' });
+  const detector = useDominoDetector();
   const [step, setStep] = useState<Step>({ kind: 'capture' });
   const [tiles, setTiles] = useState<Tile[]>([]);
   const { colorScheme } = useColorScheme();
   const iconColor = colorScheme === 'dark' ? '#fff' : '#000';
 
-  useEffect(() => () => abortRef.current?.abort(), []);
-
-  const close = () => {
-    abortRef.current?.abort();
-    router.back();
-  };
+  const close = () => router.back();
 
   const takePhoto = async () => {
-    if (!cameraRef.current) return;
     impactAsync(ImpactFeedbackStyle.Light);
     setStep({ kind: 'analyzing' });
     try {
-      const photo = await cameraRef.current.takePictureAsync({ quality: 1 });
-      const context = ImageManipulator.manipulate(photo.uri);
-      if (photo.width > MAX_IMAGE_WIDTH) {
-        context.resize({ width: MAX_IMAGE_WIDTH });
+      const photo = await photoOutput.capturePhoto({}, {});
+      try {
+        setTiles(await detector.detect(photo));
+      } finally {
+        photo.dispose();
       }
-      const rendered = await context.renderAsync();
-      const image = await rendered.saveAsync({
-        format: SaveFormat.JPEG,
-        compress: 0.7,
-        base64: true,
-      });
-      if (!image.base64) throw new TileScanError('No image data', 'invalid');
-
-      abortRef.current = new AbortController();
-      const result = await scanTiles(image.base64, {
-        signal: abortRef.current.signal,
-      });
-      setTiles(result.tiles);
       setStep({ kind: 'review' });
       impactAsync(ImpactFeedbackStyle.Medium);
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') return;
-      setStep({ kind: 'error', message: errorMessage(error) });
+      console.error('Domino detection failed', error);
+      setStep({ kind: 'error', message: t(($) => $.cameraScore.errorDetect) });
     }
-  };
-
-  const errorMessage = (error: unknown) => {
-    if (error instanceof TileScanError) {
-      switch (error.kind) {
-        case 'config':
-          return t(($) => $.cameraScore.errorConfig);
-        case 'network':
-          return t(($) => $.cameraScore.errorNetwork);
-        default:
-          return t(($) => $.cameraScore.errorServer);
-      }
-    }
-    return t(($) => $.cameraScore.errorServer);
   };
 
   const updatePip = (tileIndex: number, side: 0 | 1, delta: 1 | -1) => {
@@ -148,13 +118,26 @@ export default function CameraScoreScreen() {
     );
   }
 
-  if (!permission) {
+  if (detector.state.status !== 'ready') {
     return (
-      <SafeAreaView className="flex-1 bg-background">{header}</SafeAreaView>
+      <SafeAreaView className="flex-1 bg-background">
+        {header}
+        <View className="flex-1 items-center justify-center gap-4 p-6">
+          {detector.state.status === 'loading' ? (
+            <ActivityIndicator size="large" />
+          ) : (
+            <Text className="text-center text-muted-foreground">
+              {detector.state.status === 'missing'
+                ? t(($) => $.cameraScore.modelMissing)
+                : t(($) => $.cameraScore.modelError)}
+            </Text>
+          )}
+        </View>
+      </SafeAreaView>
     );
   }
 
-  if (!permission.granted) {
+  if (!hasPermission) {
     return (
       <SafeAreaView className="flex-1 bg-background">
         {header}
@@ -239,7 +222,20 @@ export default function CameraScoreScreen() {
     <SafeAreaView className="flex-1 bg-background">
       {header}
       <View className="flex-1">
-        <CameraView ref={cameraRef} style={{ flex: 1 }} facing="back" />
+        <Camera
+          style={{ flex: 1 }}
+          device="back"
+          isActive
+          outputs={[photoOutput]}
+          enableNativeTapToFocusGesture
+        />
+        {/* Square guide: only what is inside it is sent to the model. */}
+        <View
+          pointerEvents="none"
+          className="absolute inset-0 items-center justify-center"
+        >
+          <View className="aspect-square w-11/12 rounded-xl border-2 border-white/80" />
+        </View>
         {step.kind === 'analyzing' && (
           <View className="absolute inset-0 items-center justify-center gap-3 bg-black/60">
             <ActivityIndicator size="large" color="#fff" />
@@ -260,7 +256,10 @@ export default function CameraScoreScreen() {
           onPress={takePhoto}
           disabled={step.kind === 'analyzing'}
         >
-          <Camera size={20} color={colorScheme === 'dark' ? '#000' : '#fff'} />
+          <CameraIcon
+            size={20}
+            color={colorScheme === 'dark' ? '#000' : '#fff'}
+          />
           <Text>
             {step.kind === 'error'
               ? t(($) => $.cameraScore.tryAgain)

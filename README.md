@@ -73,29 +73,16 @@ npm run build:android
 eas build -p ios
 ```
 
-## 📷 Camera Scoring (AI)
+## 📷 Camera Scoring (on-device AI)
 
-Tap a player, then **Use camera** to photograph the remaining tiles. The photo goes to
-`app/api/scan-tiles+api.ts`, an Expo API Route that asks Claude (vision) for the pips on
-each tile and returns `{ "fichas": [[6, 4], ...], "total": 10 }`. You review and fix each
-tile before the points are added.
+Tap a player, then **Use camera**, and photograph the tiles inside the square guide.
+A small YOLO model runs **on the phone** (TFLite via `react-native-fast-tflite`), so it is
+free and works offline. You review and fix each tile before the points are added.
 
-### Setup
-
-1. Store the AI key on EAS as a *sensitive* variable (EAS Hosting can't use *secret* ones). It has no `EXPO_PUBLIC_` prefix, so it never ships in the app:
-   ```bash
-   eas env:create --name ANTHROPIC_API_KEY --value sk-ant-... --environment production --visibility sensitive
-   ```
-2. Deploy the API route to EAS Hosting:
-   ```bash
-   npx expo export --platform web
-   eas deploy --environment production --prod
-   ```
-3. Point the app at the deployed URL (EAS env var, plain text visibility):
-   ```bash
-   eas env:create --name EXPO_PUBLIC_TILE_SCAN_URL --value https://<your-subdomain>.expo.app/api/scan-tiles --environment production --visibility plaintext
-   ```
-   For local development put the same variable in `.env.local`.
+The model is not in the repo yet: train it once with the free Colab notebook in
+[`training/`](training/README.md), copy `dominoes.tflite` to `assets/models/`, and set
+`DOMINO_MODEL_SOURCE` in `lib/domino-model.ts`. Needs a new native build
+(`npm run build:android`) because VisionCamera and TFLite are native modules.
 
 ## 🎯 How to Play
 

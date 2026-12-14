@@ -81,12 +81,15 @@ export default {
     title: 'Contar con cámara',
     titleFor: 'Contar puntos para {{name}}',
     openCamera: 'Usar cámara',
-    captureHint: 'Pon las fichas restantes boca arriba y toma la foto desde arriba.',
+    captureHint:
+      'Pon las fichas boca arriba dentro del cuadro y toma la foto desde arriba.',
     takePhoto: 'Tomar foto',
     tryAgain: 'Intentar de nuevo',
     analyzing: 'Contando fichas...',
-    reviewHint: 'Revisa cada ficha. Usa - y + para corregir un lado, o elimínala.',
-    noTilesFound: 'No se encontraron fichas. Agrégalas a mano o toma otra foto.',
+    reviewHint:
+      'Revisa cada ficha. Usa - y + para corregir un lado, o elimínala.',
+    noTilesFound:
+      'No se encontraron fichas. Agrégalas a mano o toma otra foto.',
     addTile: 'Agregar ficha',
     total: 'Total: {{total}}',
     retake: 'Otra foto',
@@ -94,9 +97,10 @@ export default {
     permissionMessage: 'Se necesita la cámara para fotografiar las fichas.',
     grantPermission: 'Permitir cámara',
     playerNotFound: 'Jugador no encontrado.',
-    errorConfig: 'El conteo con cámara no está configurado en esta versión.',
-    errorNetwork: 'Sin conexión. Revisa tu internet e inténtalo de nuevo.',
-    errorServer: 'No se pudieron leer las fichas. Inténtalo con mejor luz.',
+    modelMissing:
+      'El modelo de fichas aún no está instalado en esta versión. Ver training/README.md.',
+    modelError: 'No se pudo cargar el modelo de fichas.',
+    errorDetect: 'No se pudieron leer las fichas. Inténtalo con mejor luz.',
   },
   history: {
     title: 'Historial de Juegos',
@@ -236,13 +240,17 @@ export default {
     step1Title: 'Bienvenido',
     step1Desc: '¡Bienvenido a Domino Score! Te mostramos cómo funciona.',
     step2Title: 'Configurar Partida',
-    step2Desc: 'Elige de 2 a 4 jugadores, establece el límite de victoria y selecciona el modo.',
+    step2Desc:
+      'Elige de 2 a 4 jugadores, establece el límite de victoria y selecciona el modo.',
     step3Title: 'Registrar Puntos',
-    step3Desc: 'Toca para ingresar puntos. Doble toque: +60. Pulsación larga: +30.',
+    step3Desc:
+      'Toca para ingresar puntos. Doble toque: +60. Pulsación larga: +30.',
     step4Title: 'Historial',
-    step4Desc: 'Cada partida se guarda automáticamente. Consúltalas en la pestaña Historial.',
+    step4Desc:
+      'Cada partida se guarda automáticamente. Consúltalas en la pestaña Historial.',
     step5Title: 'Configuración',
-    step5Desc: 'Personaliza valores de pulsación y reglas del juego en Configuración.',
+    step5Desc:
+      'Personaliza valores de pulsación y reglas del juego en Configuración.',
   },
   info: {
     title: 'Cómo Jugar',
