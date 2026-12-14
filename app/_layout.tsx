@@ -101,6 +101,10 @@ export default function RootLayout() {
           options={{ presentation: 'containedModal' }}
         />
         <Stack.Screen
+          name="camera-score"
+          options={{ presentation: 'fullScreenModal' }}
+        />
+        <Stack.Screen
           name="info-modal"
           options={{
             presentation: Platform.OS === 'ios' ? 'modal' : 'formSheet',

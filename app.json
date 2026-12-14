@@ -26,7 +26,7 @@
       "package": "com.franklinogf.dominosscore"
     },
     "web": {
-      "output": "static",
+      "output": "server",
       "favicon": "./assets/icons/ios-light.png",
       "bundler": "metro"
     },
@@ -49,6 +49,14 @@
       "expo-web-browser",
       "expo-font",
       "expo-image",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow $(PRODUCT_NAME) to use the camera to count the points on domino tiles.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-localization",
       "expo-status-bar",
       [

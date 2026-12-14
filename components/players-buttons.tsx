@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { useGame } from '@/stores/use-game';
 import { useScoreModal } from '@/stores/use-score-modal';
 import { impactAsync, ImpactFeedbackStyle } from 'expo-haptics';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { Info } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -101,6 +101,7 @@ function PlayerButton({
   doublePressScore: number;
 }) {
   const { t } = useTranslation();
+  const router = useRouter();
   const addScoreToPlayer = useGame((state) => state.addScoreToPlayer);
   const { open: openModal } = useScoreModal();
 
@@ -125,6 +126,15 @@ function PlayerButton({
           {
             text: t(($) => $.common.cancel),
             style: 'cancel',
+          },
+          {
+            text: t(($) => $.cameraScore.openCamera),
+            onPress: () => {
+              router.push({
+                pathname: '/camera-score',
+                params: { playerId: player.id },
+              });
+            },
           },
           {
             text: t(($) => $.game.add),
